@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const m = require('./model.js');
+assert.equal(m.DATA.rows.length, 12 * 4 * 3 * 10);
+assert.equal(m.DATA.field.length, 12 * 4 * 3);
+assert.equal(new Set(m.DATA.rows.map(r => [r.month,r.region,r.channel,r.sku].join('|'))).size, 1440);
+assert.ok(m.DATA.rows.every(r=>Math.abs(r.returns-r.damage-r.expired-r.other)<0.011));
+const filter={from:1,to:12,region:'North',channel:'Retail',category:'All',product:'All'};
+assert.equal(m.getRows(filter).length,120);
+assert.equal(m.getRows(filter,true).length,12);
+assert.ok(m.toCSV(m.getRows(filter)).split('\r\n').length===121);
+console.log('PASS: 1,440 commercial + 144 field records; dimensions, filtering, return reconciliation and CSV.');
